@@ -173,7 +173,7 @@ def test_openai_compatible_generator_uses_configured_endpoint_and_schema() -> No
         assert payload["model"] == "test-model"
         assert payload["response_format"] == {"type": "json_object"}
         request_payload = json.loads(payload["messages"][1]["content"])
-        assert request_payload["customerId"] == "customer-7"
+        assert "customerId" not in request_payload
         return httpx.Response(
             200,
             json={

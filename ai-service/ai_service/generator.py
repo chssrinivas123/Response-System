@@ -51,7 +51,11 @@ class OpenAICompatibleGenerator:
                 {
                     "role": "user",
                     "content": json.dumps(
-                        request.model_dump(mode="json", by_alias=True),
+                        request.model_dump(
+                            mode="json",
+                            by_alias=True,
+                            exclude={"customer_id"},
+                        ),
                         ensure_ascii=False,
                     ),
                 },

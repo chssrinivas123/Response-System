@@ -78,7 +78,9 @@ is public for health checks; `/v1/respond` requires
 `customer` fields are optional; blank strings and empty attributes are removed.
 `attributes` supports scalar string, number, and boolean values only. Include only
 information needed for the response; do not send phone numbers, credentials, or
-unnecessary sensitive data. The service does not store or log request contents.
+unnecessary sensitive data. `customerId` is accepted for backend correlation but
+is omitted from the model-provider request. The service does not store or log
+request contents.
 
 Successful response:
 

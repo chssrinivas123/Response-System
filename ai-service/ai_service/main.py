@@ -1,5 +1,6 @@
 import hmac
 import logging
+from http import HTTPStatus
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 
@@ -64,7 +65,7 @@ def create_app(
         selected_language = supported.get(request.language.casefold())
         if selected_language is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
                 detail={
                     "message": "language is not enabled for this service",
                     "supportedLanguages": list(active_settings.supported_languages),
