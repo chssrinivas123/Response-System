@@ -1,0 +1,50 @@
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-ai_response}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ${DB_USERNAME:-ai_response}
+      DB_PASSWORD: ${DB_PASSWORD:-ai_response}
+      SECURITY_USERNAME: ${SECURITY_USERNAME:-admin}
+      SECURITY_PASSWORD: ${SECURITY_PASSWORD:-change-me}
+      AI_BASE_URL: ${AI_BASE_URL:-http://ai-service:8000}
+      AI_API_KEY: ${AI_API_KEY:-}
+      VOICE_PROVIDER: ${VOICE_PROVIDER:-mock}
+      SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-mock}
+      AI_CONNECT_TIMEOUT_MS: ${AI_CONNECT_TIMEOUT_MS:-5000}
+      AI_READ_TIMEOUT_MS: ${AI_READ_TIMEOUT_MS:-30000}
+      QUEUE_MAX_ATTEMPTS: ${QUEUE_MAX_ATTEMPTS:-3}
+      QUEUE_RETRY_DELAY_MS: ${QUEUE_RETRY_DELAY_MS:-60000}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q 'UP'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-ai_response}
+      MYSQL_USER: ${DB_USERNAME:-ai_response}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-ai_response}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports:
+      - "${DB_PORT:-3308}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
